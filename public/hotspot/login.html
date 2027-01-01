@@ -14,12 +14,32 @@ body.design-cards .card{border-radius:8px}body.design-cards .ad{border-radius:8p
 .card{background:rgba(16,40,71,.96);border:1px solid var(--line);border-radius:19px;padding:23px;box-shadow:0 22px 70px #0005}.eyebrow{color:var(--accent);font-size:9px;font-weight:bold;letter-spacing:1.7px}.card h1{font-size:23px;margin:8px 0 5px}.muted{color:var(--muted);font-size:12px;line-height:1.55;margin:0 0 18px}
 label{display:block;font-size:11px;font-weight:bold;margin:13px 0 6px}input{width:100%;height:45px;border-radius:9px;border:1px solid var(--line);background:#091e37;color:#fff;padding:0 12px;font-size:14px;outline:none}input:focus{border-color:var(--accent)}
 button{width:100%;height:46px;border:0;border-radius:9px;background:var(--accent);color:#062039;font-size:13px;font-weight:900;margin-top:15px;cursor:pointer}.tv{display:flex;align-items:flex-start;gap:9px;margin:14px 0 4px;color:var(--muted);font-size:11px;line-height:1.45}.tv input{width:17px;height:17px;margin:0;accent-color:var(--accent)}.error{color:#ffc0c0;background:#642e3a66;border:1px solid #b75a6b;border-radius:8px;padding:10px;font-size:11px;margin:12px 0} .footer{text-align:center;color:var(--muted);font-size:10px;margin:16px 0 4px}.footer b{color:var(--text)}.fine{font-size:10px;color:var(--muted);text-align:center;margin-top:13px}
+
+/* Customer package picker */
+.packages-panel{margin:0 0 14px;padding:18px;border:1px solid var(--line);border-radius:18px;background:rgba(16,40,71,.96);box-shadow:0 18px 55px #0003}
+.packages-panel h1{font-size:22px;margin:7px 0 5px}.package-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.package-tile{display:block;width:100%;min-height:122px;margin:0;padding:13px;text-align:left;border:1px solid var(--line);border-radius:14px;background:#0b203a;color:var(--text);cursor:pointer}
+.package-tile:hover,.package-tile:focus,.package-tile.selected{outline:2px solid var(--accent);border-color:var(--accent)}
+.package-tile strong,.package-tile span{display:block}.package-tile strong{font-size:13px;margin-bottom:8px}.package-tile .pkg-price{font-size:22px;font-weight:900}.package-tile .pkg-duration{font-size:11px;color:var(--muted);margin-top:5px}.package-tile .pkg-fup{font-size:10px;color:var(--accent);font-weight:bold;margin-top:8px}
+.package-note{padding:11px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:11px;line-height:1.5;margin-top:11px}
+.package-empty{grid-column:1/-1;padding:16px;border:1px dashed var(--line);border-radius:12px;text-align:center;color:var(--muted);font-size:12px;line-height:1.5}
+body.design-minimal .packages-panel,body.design-minimal .package-tile{background:#fff;color:#17263c}
+body.design-minimal .package-tile .pkg-duration{color:#687b91}
+@media(max-width:360px){.packages-panel{padding:14px}.package-grid{gap:8px}.package-tile{padding:10px}.package-tile .pkg-price{font-size:19px}}
 </style>
 </head>
 <body>
 <div class="wrap">
  <div class="brand"><div class="logo">B</div><div><strong>BIT MTAANI WIFI</strong><small>FAST • RELIABLE • CONNECTED</small></div></div>
  <section class="ad"><div class="tag">BIT MTAANI SPOTLIGHT</div><h2>Stay connected. Get more done.</h2><p>Enjoy dependable WiFi for streaming, work, learning and entertainment. Choose your access details below and get online.</p><a href="advert.html">View our WiFi offers ↗</a></section>
+
+ <section class="packages-panel">
+  <div class="eyebrow">HOTSPOT PACKAGES</div><h1>Choose your WiFi plan</h1>
+  <p class="muted">Tap a package to see its price, duration and data allowance.</p>
+  <div id="packageGrid" class="package-grid"><div class="package-empty">Loading available packages…</div></div>
+  <div id="packageSelected" class="package-note" hidden></div>
+  <div class="package-note">Online package payments will be added in the next stage. Already have a voucher? Sign in below.</div>
+ </section>
  <main class="card"><div class="eyebrow">WELCOME TO YOUR WIFI</div><h1>Connect to the internet</h1><p class="muted">Enter the voucher or account details provided to you. Your device will be connected securely through the network.</p>
  $(if error)<div class="error">$(error)</div>$(endif)
  <form name="login" action="$(link-login-only)" method="post" $(if chap-id) onsubmit="return doLogin()" $(endif)>
@@ -46,6 +66,29 @@ button{width:100%;height:46px;border:0;border-radius:9px;background:var(--accent
    if(typeof hexMD5==="function" && "$(chap-id)"!==""){document.sendin.username.value=form.username.value;document.sendin.password.value=hexMD5("$(chap-id)"+form.password.value+"$(chap-challenge)");document.sendin.submit();return false;}
    return true;
  };
+})();
+</script>
+
+<script>
+(function(){
+ const grid=document.getElementById("packageGrid"),selected=document.getElementById("packageSelected");
+ const safe=(v,d)=>v===null||v===undefined||v===""?d:String(v);
+ function show(items){
+  grid.replaceChildren();
+  const list=Array.isArray(items)?items.filter(p=>p&&p.enabled!==false&&p.type!=="pppoe"):[];
+  if(!list.length){const e=document.createElement("div");e.className="package-empty";e.textContent="No hotspot packages published yet. Please contact Bit Mtaani.";grid.appendChild(e);return;}
+  list.forEach(p=>{
+   const b=document.createElement("button");b.type="button";b.className="package-tile";
+   const n=document.createElement("strong");n.textContent=safe(p.name,"WiFi package");
+   const price=document.createElement("span");price.className="pkg-price";price.textContent="KSh "+safe(p.price,"—");
+   const duration=document.createElement("span");duration.className="pkg-duration";duration.textContent=safe(p.duration,"Duration not set");
+   const fup=document.createElement("span");fup.className="pkg-fup";fup.textContent=p.fupLimitGb===null||p.fupLimitGb===undefined||p.fupLimitGb===""?"UNLIMITED":safe(p.fupLimitGb,"")+" GB FUP";
+   b.append(n,price,duration,fup);
+   b.addEventListener("click",()=>{grid.querySelectorAll("button").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");selected.hidden=false;selected.textContent=n.textContent+" selected. Online purchase is not enabled yet; use a voucher below for access.";});
+   grid.appendChild(b);
+  });
+ }
+ fetch("packages.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("not found");return r.json();}).then(data=>show(data.packages||data)).catch(()=>show([]));
 })();
 </script>
 </body></html>
