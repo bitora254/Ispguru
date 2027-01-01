@@ -11,3 +11,16 @@
 
 /* Captive portal administration */
 .portal-admin-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}.portal-admin-grid h3{font:800 13px Manrope;color:#293449;margin:0 0 7px}.portal-package-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-top:1px solid #f0f1f5}.portal-package-row b,.portal-package-row small{display:block}.portal-package-row b{font-size:11px;color:#3b465a}.portal-package-row small,.portal-help{font-size:10px;line-height:1.65;color:#8992a2;margin-top:5px}.portal-file-list{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:14px 0}.portal-file-list span{background:#f5f6fb;border:1px solid #e9ebf1;padding:9px;border-radius:6px;font:600 10px monospace;color:#596479}.portal-download{display:inline-block;color:#6255df;font-size:10px;font-weight:700;text-decoration:none;margin-top:8px}.modal textarea{width:100%;border:1px solid #e5e8ef;border-radius:6px;padding:9px 10px;font:11px 'DM Sans';resize:vertical}.modal small{font-size:9px;color:#929aaa;font-weight:400}@media(max-width:760px){.portal-admin-grid{grid-template-columns:1fr}}
+
+
+/* Mobile-safe forms: keep the complete form and save action reachable on small screens */
+.modal{max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain}
+.modal form{padding-bottom:4px}
+.modal-actions{position:sticky;bottom:-1px;background:#fff;padding:10px 0 3px;margin-top:5px}
+@media(max-width:600px){
+ .modal-backdrop{place-items:end center;padding:8px}
+ .modal{width:100%;max-height:calc(100dvh - 16px);border-radius:14px 14px 10px 10px;padding:17px}
+ .modal-head{margin-bottom:13px}
+ .modal form{gap:10px}
+ .modal input,.modal select{height:40px}
+}
