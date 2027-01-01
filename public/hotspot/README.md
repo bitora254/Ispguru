@@ -1,31 +1,42 @@
 # ISP GURU / Bit Mtaani MikroTik Hotspot portal
 
-These are RouterOS Hotspot HTML templates. They are not a router configuration or a RADIUS server.
+These files are RouterOS Hotspot HTML templates, not a router configuration, payment gateway, or RADIUS server.
 
 ## Install
 
-1. Back up the router before changing its Hotspot files.
-2. In WinBox, open **Files** and locate the Hotspot HTML directory used by the Hotspot server profile.
-3. Upload `login.html`, `status.html`, and `logout.html` (and RouterOS's existing `md5.js`) into that directory. Keep the existing error page and other RouterOS files.
-4. In **IP → Hotspot → Server Profiles**, confirm the profile's HTML Directory points to the folder containing these files.
-5. Test from a normal client device before switching all customers to the new page.
+1. Back up the router's current Hotspot files.
+2. In WinBox → Files, open the HTML directory used by the Hotspot server profile.
+3. Upload `login.html`, `packages.json`, `status.html`, `logout.html`, and RouterOS's existing `md5.js`. Keep the other RouterOS files.
+4. Confirm the Hotspot Server Profile points to this HTML directory.
+5. Test on one client before rolling out to customers.
 
-## Smart TV / MAC address login
+## Customer package picker
 
-The checkbox fills the username with the connecting device's RouterOS-provided `$(mac)` value and submits a blank password. This only works when the router is deliberately configured to allow MAC login and the matching MAC account is authorised locally or through RADIUS. It does not register or authorise unknown TVs by itself.
+The login page now displays hotspot offers in a 2-column mobile-friendly grid above voucher login. Each card shows package name, KSh price, duration, and FUP allowance (or **UNLIMITED**). Admin download/upload speed limits are not shown to customers. Selecting a card highlights it and explains that online checkout is not enabled yet; voucher login remains functional.
 
-Use a controlled allow-list. MAC addresses can be spoofed and should not be treated as strong identity or payment proof. For TV support, the safer workflow is to register the TV's Wi-Fi MAC address against the customer's paid account in the ISP backend, then have the backend provision the authorised router/RADIUS entry.
+The page reads `packages.json` from the same directory. Only publish customer-safe fields. Example:
 
-RouterOS profile support for MAC login varies by RouterOS version and profile configuration. Check the current RouterOS manual and test on one router first.
+```json
+{
+  "packages": [
+    {"id":"daily","name":"Daily","price":50,"duration":"24 Hours","fupLimitGb":null,"type":"hotspot","enabled":true},
+    {"id":"weekly","name":"Weekly","price":250,"duration":"7 Days","fupLimitGb":20,"type":"hotspot","enabled":true}
+  ]
+}
+```
 
-## Design and advertising
+An empty array is included until real hotspot packages are published. The dashboard's Firestore packages are currently protected by admin-only rules and are not automatically synchronised to this static RouterOS page. A secure backend/config publishing endpoint is needed for automatic updates. Do not weaken Firestore rules to make admin records public.
 
-The login page includes a Bit Mtaani advertising strip and supports URL parameters:
-- `?design=minimal` or `?design=cards` (default is premium)
-- `?theme=purple` or `?theme=green` (default is ocean/blue)
+## Designs, themes and advertising
 
-The admin package form saves a design, theme and advert copy in Firestore. The static router page cannot read Firestore directly, so these saved settings do not automatically change the router's page yet. A secure ISP GURU backend/config endpoint is required to publish per-package advert content and styles to the router portal.
+Existing URL variants remain supported: default premium design, `?design=minimal`, `?design=cards`; ocean/blue theme by default, `?theme=purple`, or `?theme=green`. The existing advertising strip remains at the top.
 
-## Not included yet
+## Voucher and Smart TV / MAC login
 
-This template does not perform payment collection, package activation, account lookup, time/data enforcement, device-count enforcement, FUP enforcement, PPPoE expired/account-not-found checks, or router API provisioning. Those require the authenticated backend and MikroTik/RADIUS integration. Do not expose router credentials in the browser.
+Voucher login retains the RouterOS Hotspot form and CHAP flow. The Smart TV checkbox submits RouterOS's `$(mac)` value as username with a blank password. This only works if MAC login is deliberately enabled and that MAC account is already authorised locally or through RADIUS. It does not authorise unknown TVs.
+
+Use a controlled allow-list. MAC addresses can be spoofed and are not payment proof. A safer future workflow registers a TV MAC to a customer account in the ISP backend, then provisions only that approved device through router/RADIUS integration.
+
+## Payment and provisioning — later stage
+
+M-Pesa STK push, callback verification, automatic package activation, expiry, FUP/device enforcement, PPPoE expired/account-not-found pages, and automatic MikroTik provisioning are not included in this portal-only stage. These require a secure server-side backend. Never put M-Pesa secrets or MikroTik credentials in browser code or public JSON.
